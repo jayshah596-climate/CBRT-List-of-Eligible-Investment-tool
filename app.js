@@ -463,6 +463,13 @@ function openModal(id) {
 
   els.modalOverlay.classList.add('open');
   document.body.style.overflow = 'hidden';
+
+  // Rebind close button fresh every open to guarantee it works
+  const closeBtn = document.getElementById('modalClose');
+  if (closeBtn) {
+    closeBtn.onclick = null;
+    closeBtn.onclick = closeModal;
+  }
 }
 
 function closeModal() {
@@ -679,9 +686,11 @@ function bindEvents() {
     });
   });
 
-  // Modal close
-  els.modalClose  .addEventListener('click', closeModal);
-  els.modalOverlay.addEventListener('click', e => { if (e.target === els.modalOverlay) closeModal(); });
+  // Modal close — event delegation covers the button, backdrop, and Escape
+  document.addEventListener('click', e => {
+    if (e.target.closest('#modalClose')) { closeModal(); return; }
+    if (e.target === els.modalOverlay)    { closeModal(); return; }
+  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 }
 
@@ -710,4 +719,5 @@ function switchView(view) {
 /* =====================================================
    BOOT
    ===================================================== */
+window.closeModal = closeModal;   // global fallback for onclick attribute
 document.addEventListener('DOMContentLoaded', init);
